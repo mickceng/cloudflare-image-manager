@@ -1,4 +1,4 @@
-name = "cloudflare-image-manager"
+name = "blog-image-manager"
 main = "index.js"
 compatibility_date = "2026-12-04"
 
