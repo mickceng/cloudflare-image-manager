@@ -54,6 +54,49 @@ export default {
       return new Response(object.body, { headers });
     }
 
+    // Public gallery API: no admin login required.
+    if (path === "/api/public/images" && request.method === "GET") {
+      const items = [];
+      let cursor;
+
+      do {
+        const page = await env.IMAGE_META.list({
+          prefix: META_PREFIX,
+          limit: 1000,
+          ...(cursor ? { cursor } : {})
+        });
+
+        const batch = await Promise.all(page.keys.map(async item => {
+          const raw = await env.IMAGE_META.get(item.name);
+          if (!raw) return null;
+
+          const meta = JSON.parse(raw);
+
+          return {
+            id: meta.id,
+            title: meta.title || meta.name || "未命名",
+            name: meta.name,
+            type: meta.type,
+            size: meta.size,
+            uploadedAt: meta.uploadedAt,
+            tags: meta.tags || [],
+            url: publicImageUrl(env, request.url, meta)
+          };
+        }));
+
+        items.push(...batch.filter(Boolean));
+        cursor = page.list_complete ? undefined : page.cursor;
+      } while (cursor);
+
+      items.sort((a, b) =>
+        (b.uploadedAt || "").localeCompare(a.uploadedAt || "")
+      );
+
+      return json(items, 200, {
+        "cache-control": "public, max-age=60"
+      });
+    }
+
     if (path.startsWith("/api/")) {
       if (!authorized(request, env)) return error("未授权，请重新登录", 401);
 
