@@ -17,4 +17,4 @@ id = "83779c17296d4c0fbf005ec03ae9af9d"
 [vars]
 MAX_IMAGE_MB = "20"
 # R2 bucket custom domain, for example https://img.example.com
-PUBLIC_IMAGE_BASE_URL = "https://gallery.example.com"
+PUBLIC_IMAGE_BASE_URL = "https://gallery.chenth.com"
